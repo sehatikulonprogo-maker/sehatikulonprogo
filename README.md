@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sehati Kulon Progo
 
-## Getting Started
+**Sistem Informasi Kesehatan Terintegrasi — Dashboard Dinas Kesehatan Kabupaten Kulon Progo**
 
-First, run the development server:
+Sehati Kulon Progo adalah dashboard web interaktif (*read-only visualization*) yang menyatukan data agregat kesehatan dari berbagai program Dinas Kesehatan Kabupaten Kulon Progo dalam satu platform. Data bersumber dari spreadsheet Google Drive masing-masing program, disinkronkan secara tervalidasi ke database, dan disajikan sesuai tingkat akses serta filter audiens (**Umum** dan **Bupati**).
 
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router) + TypeScript
+- **Styling & UI:** Tailwind CSS v4 + shadcn/ui (Base UI, Lucide Icons)
+- **Visualisasi:** Recharts
+- **Database & ORM:** PostgreSQL + Prisma
+- **Sumber Data:** Google Sheets API (*read-only service account*)
+
+---
+
+## Cara Menjalankan Secara Lokal
+
+### 1. Clone repository & install dependensi
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/sehatikulonprogo-maker/sehatikulonprogo.git
+cd sehatikulonprogo
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Konfigurasi environment variable
+Salin file `.env.example` menjadi `.env`, lalu isi nilainya sesuai environment lokal kamu:
+```bash
+cp .env.example .env
+```
+*(Di Windows PowerShell: `Copy-Item .env.example .env`)*
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Variabel utama di `.env`:
+- `DATABASE_URL` — URL koneksi PostgreSQL lokal
+- `AUTH_SECRET` — secret key untuk sesi autentikasi Admin & Super Admin
+- `GOOGLE_SERVICE_ACCOUNT_EMAIL` & `GOOGLE_PRIVATE_KEY` — kredensial Google Sheets API (*read-only*)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 3. Jalankan development server
+```bash
+npm run dev
+```
+Buka [http://localhost:3000](http://localhost:3000) di browser.
 
-## Learn More
+### Script yang tersedia
+| Perintah | Keterangan |
+|---|---|
+| `npm run dev` | Menjalankan server development |
+| `npm run build` | Build aplikasi untuk produksi |
+| `npm run start` | Menjalankan hasil build produksi |
+| `npm run lint` | Menjalankan ESLint |
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Struktur Proyek & Pembagian Folder
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+sehati-kulon-progo/
+├── docs/                  # PRD & dokumen pembagian tugas
+├── public/                # Aset statis
+├── src/
+│   ├── app/
+│   │   ├── api/           # Backend API routes (Dev 2)
+│   │   ├── admin/         # Halaman Admin & panel visibilitas Super Admin (Dev 2)
+│   │   └── dashboard/     # Beranda & halaman 5 bidang: Kesmas, P2, SDK, Sekretariat, Yankes (Dev 3)
+│   ├── auth/              # Autentikasi, RBAC, dan helper peran (Dev 2)
+│   ├── components/ui/     # Komponen shadcn/ui bersama
+│   └── sync/              # Integrasi Google Sheets API, parser, validasi (Dev 1)
+├── .env.example           # Template variabel lingkungan
+└── prisma.config.ts       # Konfigurasi Prisma
+```
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Peran & Hak Akses
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Peran | Akses Utama |
+|---|---|
+| **Umum (Masyarakat)** | Melihat dashboard publik tanpa login (hanya data berstatus *Umum*, disaring di sisi server). |
+| **Admin (Staf Dinkes)** | Login dengan email & kata sandi, melihat data detail, dan memperbarui data melalui template Google Sheets program masing-masing. |
+| **Super Admin** | Semua akses Admin + mengelola pengguna, mengubah visibilitas indikator (*Umum / Bupati*), dan memicu sinkronisasi manual. |
+
+---
+
+## Aturan Kerja Tim
+
+1. Setiap developer hanya mengubah folder miliknya (`sync/`, `api/`+`auth/`+`admin/`, atau `dashboard/`), termasuk saat menggunakan bantuan AI.
+2. Perubahan skema database dan kontrak API harus disetujui oleh ketiga developer.
+3. Halaman admin dan tombol sinkronisasi menggunakan komponen UI library (`shadcn/ui`) secara langsung.
+4. Lakukan merge ke branch utama minimal 2 kali seminggu.
+
+---
+
+## Dokumentasi
+
+- [Pembagian Tugas](docs/pembagian-tugas-sehati-kulon-progo.md)
+- [PRD Sehati Kulon Progo - Dashboard Dinas Kesehatan](docs/PRD%20Sehati%20Kulon%20Progo%20-%20Dashboard%20Dinas%20Kesehatan.pdf)
+
+---
+
+## Tim Pengembang
+
+| Peran | Nama | Modul | Folder |
+|---|---|---|---|
+| Lead / Dev 1 | Muhammad Dhafin Alfeizar Gandhang | Data & Sinkronisasi | `src/sync/` |
+| Dev 2 | Bobby Rahman Hartanto | Akses & Admin | `src/app/api/`, `src/auth/`, `src/app/admin/` |
+| Dev 3 | Diayu Nur Aini | Dashboard & Visualisasi | `src/app/dashboard/` |
