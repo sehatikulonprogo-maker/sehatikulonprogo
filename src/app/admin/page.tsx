@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
+import Link from "next/link";
 import { Shield, UserCheck } from "lucide-react";
-import { getSession } from "@/auth";
+import { getPermissionsForRole, requirePageSession } from "@/auth";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -13,13 +13,9 @@ import {
 import { LogoutButton } from "./logout-button";
 
 async function AdminContent() {
-  const session = await getSession();
-
-  if (!session) {
-    redirect("/admin/login");
-  }
-
+  const session = await requirePageSession();
   const isSuperAdmin = session.role === "SUPER_ADMIN";
+  const permissions = getPermissionsForRole(session.role);
 
   return (
     <>
@@ -71,37 +67,33 @@ async function AdminContent() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Hak Akses Peran Anda</CardTitle>
+          <CardTitle>Hak Akses Aktif (Terverifikasi di Server)</CardTitle>
           <CardDescription>
-            Ringkasan fitur yang tersedia untuk peran{" "}
+            Daftar izin (permission) untuk peran{" "}
             {isSuperAdmin ? "Super Admin" : "Admin"}.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
-            <li>Melihat dashboard publik dan data detail program kesehatan.</li>
-            {isSuperAdmin ? (
-              <>
-                <li>
-                  Mengatur visibilitas indikator (Umum / Bupati / Keduanya) —{" "}
-                  <em>tahap selanjutnya</em>.
-                </li>
-                <li>
-                  Mengelola akun Admin &amp; melihat audit log —{" "}
-                  <em>tahap selanjutnya</em>.
-                </li>
-                <li>
-                  Memicu sinkronisasi manual Google Sheets —{" "}
-                  <em>tahap selanjutnya</em>.
-                </li>
-              </>
-            ) : (
-              <li>
-                Memperbarui data program melalui template Google Sheets Dinas
-                Kesehatan.
-              </li>
-            )}
-          </ul>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            {permissions.map((permission) => (
+              <Badge key={permission} variant="outline">
+                {permission}
+              </Badge>
+            ))}
+          </div>
+
+          <div className="border-t pt-3 text-sm">
+            <Link
+              href="/admin/settings"
+              className="font-medium text-primary hover:underline"
+            >
+              Buka Pengaturan Khusus Super Admin &rarr;
+            </Link>
+            <p className="mt-1 text-xs text-muted-foreground">
+              (Jika masuk sebagai Admin biasa, server akan otomatis menolak dan
+              mengarahkan ke halaman 403.)
+            </p>
+          </div>
         </CardContent>
       </Card>
     </>

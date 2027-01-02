@@ -16,3 +16,20 @@ export {
   getAuthContext,
   getSession,
 } from "./session";
+export {
+  ROLE_PERMISSIONS,
+  canAccessAudience,
+  getPermissionsForRole,
+  hasPermission,
+  hasRole,
+  type Permission,
+} from "./rbac";
+export {
+  requireAuthApi,
+  requirePagePermission,
+  requirePageRole,
+  requirePageSession,
+  requirePermissionApi,
+  requireRoleApi,
+  type ApiGuardResult,
+} from "./guards";
